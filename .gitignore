@@ -1,0 +1,48 @@
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyTorch Checkpoints and Model Weights
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Datasets (Keep directory structure, exclude heavy simulation binaries)
+data/raw/**
+!data/raw/
+!data/raw/**/
+!data/raw/**/.gitkeep
+data/processed/**
+!data/processed/
+!data/processed/**/
+!data/processed/**/.gitkeep
+*.vtp
+*.vtu
+*.stl
+*.vtk
+*.case
+*.h5
+*.hdf5
+*.npz
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Logs and runtime caches
+*.log
+runs/
+wandb/
+.pytest_cache/
+
+# IDE files
+.vscode/
+.idea/
+*.swp

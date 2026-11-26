@@ -1,0 +1,32 @@
+# Core Scientific & Array Computing
+numpy>=1.26.0,<2.0.0
+scipy>=1.12.0
+pandas>=2.2.0
+h5py>=3.10.0
+
+# 3D Mesh & Geometry Processing
+pyvista>=0.43.0
+vtk>=9.3.0
+trimesh>=4.0.0
+meshio>=5.3.0
+
+# Machine Learning & Optimization
+scikit-learn>=1.4.0
+optuna>=3.6.0
+xgboost>=2.0.0
+
+# Visualization & Notebooks
+matplotlib>=3.8.0
+seaborn>=0.13.0
+jupyterlab>=4.1.0
+tqdm>=4.66.0
+
+# Agentic Framework & RAG
+langchain>=0.2.0
+langchain-core>=0.2.0
+langgraph>=0.1.0
+chromadb>=0.5.0
+pydantic>=2.7.0
+
+# Testing & Code Quality
+pytest>=8.0.0
