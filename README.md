@@ -1,5 +1,14 @@
 # Agentic 4D Hemodynamic Identifier & Multi-Class Disease Classifier AI
 
+[![Project Status: Active Development](https://img.shields.io/badge/Project%20Status-Active%20Development-blue.svg)](https://github.com)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-brightgreen.svg)](https://www.python.org/downloads/)
+[![PyTorch 2.6.0+cu124](https://img.shields.io/badge/PyTorch-2.6.0%2Bcu124-EE4C2C.svg)](https://pytorch.org/)
+[![CUDA Enabled](https://img.shields.io/badge/CUDA-12.4%20(RTX%204050)-green.svg)](https://developer.nvidia.com/cuda-toolkit)
+
+> [!IMPORTANT]
+> **Project Status: Active Research & Ongoing Development**  
+> This repository is an active, ongoing research implementation of an agent-assisted, morphology-aware 4D hemodynamic modeling framework. Modules for spatiotemporal PINNs, independent physics verification, and multi-class disease risk stratification are undergoing continuous benchmarking across patient-specific vascular anatomies.
+
 An agent-assisted, morphology-aware computational framework for modeling continuous 4D vascular hemodynamics across **Aortic**, **Coronary**, and **Pulmonary** vascular geometries using Physics-Informed Neural Networks (PINNs) and Spatiotemporal Physics Transformers, coupled with independent physics verification and automated cardiovascular risk stratification.
 
 ---
