@@ -175,3 +175,54 @@ class TestMorphologyMetrics:
         feat_vector = features.to_feature_vector()
         assert feat_vector.shape == (8,)
         assert not torch.isnan(feat_vector).any()
+
+    def test_bifurcation_centerline_stays_inside_branch(self):
+        """Regression test: branch-aware slicing must isolate a single daughter branch."""
+        trunk_r, branch_r = 0.010, 0.007
+        trunk_l, branch_l = 0.060, 0.040
+        theta = math.radians(35.0)
+
+        trunk = pv.Cylinder(
+            center=(0.0, 0.0, trunk_l / 2.0),
+            direction=(0.0, 0.0, 1.0),
+            radius=trunk_r,
+            height=trunk_l,
+            resolution=50,
+            capping=True,
+        )
+        left = pv.Cylinder(
+            center=((branch_l / 2.0) * math.sin(theta), 0.0, trunk_l + (branch_l / 2.0) * math.cos(theta)),
+            direction=(math.sin(theta), 0.0, math.cos(theta)),
+            radius=branch_r,
+            height=branch_l,
+            resolution=40,
+            capping=True,
+        )
+        right = pv.Cylinder(
+            center=(-(branch_l / 2.0) * math.sin(theta), 0.0, trunk_l + (branch_l / 2.0) * math.cos(theta)),
+            direction=(-math.sin(theta), 0.0, math.cos(theta)),
+            radius=branch_r,
+            height=branch_l,
+            resolution=40,
+            capping=True,
+        )
+        bif_mesh = trunk.merge([left, right])
+
+        inlet_c = np.array([0.0, 0.0, 0.0])
+        apex_c = np.array([0.0, 0.0, trunk_l])
+        left_out = np.array([branch_l * math.sin(theta), 0.0, trunk_l + branch_l * math.cos(theta)])
+
+        extractor = VascularMorphologyExtractor(bif_mesh)
+        cl, _, diams = extractor.trace_branch_aware_centerline(
+            waypoints=[inlet_c, apex_c, left_out],
+            num_slices_per_seg=15,
+        )
+
+        # Left path must never drift into the opposite (-X) branch
+        assert np.min(cl[:, 0]) >= -1e-4
+        # Trunk diameter ~ 20mm, branch diameter ~ 14mm (no 25mm combined-branch spike)
+        assert abs(np.mean(diams[1:16]) * 1e3 - 20.0) < 0.5
+        assert abs(np.mean(diams[17:-1]) * 1e3 - 14.0) < 0.5
+        # Curvature must have no multi-branch jump spike
+        kappa = compute_curve_curvature(cl)
+        assert np.max(kappa) < 300.0

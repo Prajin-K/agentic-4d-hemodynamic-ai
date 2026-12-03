@@ -232,64 +232,94 @@ class VascularMorphologyExtractor:
     def __init__(self, surface_mesh: pv.PolyData):
         self.mesh = surface_mesh
 
+    def trace_branch_aware_centerline(
+        self,
+        waypoints: List[np.ndarray],
+        num_slices_per_seg: int = 18,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Traces a single arterial path along piecewise waypoints without multi-branch overlap.
+
+        Slices perpendicular to each waypoint segment and isolates only the connected
+        cross-sectional ring closest to the current path origin, preventing infinite slice
+        planes from merging opposite daughter branches.
+
+        Args:
+            waypoints: Ordered list of 3D anchor coordinates (e.g. [inlet, apex, outlet]).
+            num_slices_per_seg: Number of interior cross-sectional slices per segment.
+
+        Returns:
+            centerline: Array of shape (M, 3) representing ordered centerline points.
+            areas: Array of shape (M,) representing cross-sectional lumen areas [m^2].
+            diameters: Array of shape (M,) representing hydraulic diameters [m].
+        """
+        if len(waypoints) < 2:
+            raise ValueError("At least two waypoints (start and end) are required.")
+
+        cl_pts: List[np.ndarray] = []
+        areas_list: List[float] = []
+        diameters_list: List[float] = []
+
+        for seg_idx in range(len(waypoints) - 1):
+            p_start = np.asarray(waypoints[seg_idx], dtype=float)
+            p_end = np.asarray(waypoints[seg_idx + 1], dtype=float)
+            vec = p_end - p_start
+            seg_len = float(np.linalg.norm(vec))
+            if seg_len < 1e-9:
+                raise ValueError(f"Zero-length waypoint segment at index {seg_idx}.")
+
+            normal = vec / seg_len
+            # Stay slightly inside segment ends to avoid clipping planar end-caps
+            t_vals = np.linspace(0.08 * seg_len, 0.92 * seg_len, num_slices_per_seg)
+
+            for t in t_vals:
+                origin = p_start + t * normal
+                cross_sec = self.mesh.slice(normal=normal, origin=origin)
+                if cross_sec.n_points < 3:
+                    continue
+
+                components = cross_sec.split_bodies()
+                if len(components) == 0:
+                    continue
+
+                best_ring = min(
+                    components,
+                    key=lambda comp: np.linalg.norm(np.mean(comp.points, axis=0) - origin),
+                )
+                if best_ring.n_points < 3:
+                    continue
+
+                centroid = np.mean(best_ring.points, axis=0)
+                area, diam = compute_cross_section_area(best_ring, normal)
+                cl_pts.append(centroid)
+                areas_list.append(area)
+                diameters_list.append(diam)
+
+        if not cl_pts:
+            raise RuntimeError("No valid cross-sectional slices intersected the mesh along waypoints.")
+
+        # Anchor exact start/end waypoints reusing adjacent interior area/diameter
+        p0 = np.asarray(waypoints[0], dtype=float)
+        p_last = np.asarray(waypoints[-1], dtype=float)
+        centerline = np.array([p0] + cl_pts + [p_last])
+        areas = np.array([areas_list[0]] + areas_list + [areas_list[-1]])
+        diameters = np.array([diameters_list[0]] + diameters_list + [diameters_list[-1]])
+
+        return centerline, areas, diameters
+
     def trace_centerline_by_slicing(
         self,
         inlet_center: np.ndarray,
         outlet_center: np.ndarray,
         num_slices: int = 50,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Traces the lumen centerline by taking cross-sectional slices along the longitudinal axis.
+        """Traces the lumen centerline along a single guide axis from inlet to outlet.
 
-        Args:
-            inlet_center: 3D coordinate of the inlet centroid.
-            outlet_center: 3D coordinate of the outlet centroid.
-            num_slices: Number of cross-sectional evaluation stations.
-
-        Returns:
-            centerline: Array of shape (M, 3) representing centroid coordinates.
-            areas: Array of shape (M,) representing cross-sectional lumen areas [m^2].
-            diameters: Array of shape (M,) representing hydraulic diameters [m].
+        Delegates to trace_branch_aware_centerline with connected-component isolation.
         """
-        # Linear guide axis from inlet to outlet
-        guide_vector = outlet_center - inlet_center
-        total_dist = np.linalg.norm(guide_vector)
-        if total_dist < 1e-9:
-            raise ValueError("Inlet and outlet centers are identical.")
-
-        guide_dir = guide_vector / total_dist
-        t_vals = np.linspace(0.05 * total_dist, 0.95 * total_dist, num_slices)
-
-        centerline_points = [inlet_center]
-        areas_list = []
-        diameters_list = []
-
-        # Reference inlet area
-        inlet_slice = self.mesh.slice(normal=guide_dir, origin=inlet_center)
-        ref_area, ref_diam = compute_cross_section_area(inlet_slice, guide_dir)
-        areas_list.append(ref_area)
-        diameters_list.append(ref_diam)
-
-        for t in t_vals:
-            origin = inlet_center + t * guide_dir
-            cross_sec = self.mesh.slice(normal=guide_dir, origin=origin)
-            if cross_sec.n_points >= 3:
-                centroid = np.mean(cross_sec.points, axis=0)
-                centerline_points.append(centroid)
-                area, diam = compute_cross_section_area(cross_sec, guide_dir)
-                areas_list.append(area)
-                diameters_list.append(diam)
-
-        centerline_points.append(outlet_center)
-        outlet_slice = self.mesh.slice(normal=guide_dir, origin=outlet_center)
-        out_area, out_diam = compute_cross_section_area(outlet_slice, guide_dir)
-        areas_list.append(out_area)
-        diameters_list.append(out_diam)
-
-        centerline = np.array(centerline_points)
-        areas = np.array(areas_list)
-        diameters = np.array(diameters_list)
-
-        return centerline, areas, diameters
+        return self.trace_branch_aware_centerline(
+            waypoints=[inlet_center, outlet_center],
+            num_slices_per_seg=num_slices,
+        )
 
     def extract_full_features(
         self,
