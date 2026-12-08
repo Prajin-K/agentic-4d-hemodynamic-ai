@@ -255,8 +255,8 @@ class VascularMeshProcessor:
             candidates = np.hstack([cand_x, cand_y, cand_z])
 
             pv_cloud = pv.PolyData(candidates)
-            selection = pv_cloud.select_enclosed_points(self.surface_mesh, check_surface=False)
-            inside_mask = selection["SelectedPoints"].astype(bool)
+            selection = pv_cloud.select_interior_points(self.surface_mesh, check_surface=False)
+            inside_mask = selection["selected_points"].astype(bool)
 
             valid = candidates[inside_mask]
             if len(valid) > 0:

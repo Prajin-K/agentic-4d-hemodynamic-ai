@@ -1,4 +1,4 @@
-# Agentic 4D Hemodynamic Identifier & Multi-Class Disease Classifier AI
+# Agentic 4D Hemodynamic AI: Morphology-Aware, Physics-Verified Cardiovascular Flow Modeling
 
 [![Project Status: Active Development](https://img.shields.io/badge/Project%20Status-Active%20Development-blue.svg)](https://github.com)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-brightgreen.svg)](https://www.python.org/downloads/)
@@ -7,37 +7,34 @@
 
 > [!IMPORTANT]
 > **Project Status: Active Research & Ongoing Development**  
-> This repository is an active, ongoing research implementation of an agent-assisted, morphology-aware 4D hemodynamic modeling framework. Modules for spatiotemporal PINNs, independent physics verification, and multi-class disease risk stratification are undergoing continuous benchmarking across patient-specific vascular anatomies.
+> This repository is an active, ongoing research implementation of a morphology-aware, physics-verified 4D hemodynamic modeling framework across **Aortic**, **Coronary**, and **Pulmonary** vascular geometries. Core modules are developed and validated incrementally through interactive Jupyter notebooks and `pytest` regression suites.
 
-An agent-assisted, morphology-aware computational framework for modeling continuous 4D vascular hemodynamics across **Aortic**, **Coronary**, and **Pulmonary** vascular geometries using Physics-Informed Neural Networks (PINNs) and Spatiotemporal Physics Transformers, coupled with independent physics verification and automated cardiovascular risk stratification.
+A modular scientific computing and AI research framework investigating whether **morphology-aware architecture/configuration selection**, combined with **independent physics-based verification** and **agentic orchestration**, improves the accuracy, reliability, computational efficiency, and cross-anatomy generalization of Physics-Informed Neural Networks (PINNs) for unsteady 4D blood flow modeling: `(x, y, z, t) -> (u, v, w, p)`.
 
 ---
 
 ## Project Structure
 
-```
-vascular-agentic-pinn/
+```text
+agentic-4d-hemodynamic-ai/
 ├── data/
-│   ├── raw/
-│   │   ├── aorta/            # Raw VMR/SimVascular aorta cases (.vtp, .vtu)
-│   │   ├── coronary/         # Raw coronary cases
-│   │   └── pulmonary/        # Raw pulmonary tree cases
-│   ├── processed/            # Normalized space-time point clouds (.npz, .h5)
+│   ├── raw/                  # Raw VMR/SimVascular CFD benchmarks (aorta, coronary, pulmonary)
+│   ├── processed/            # Normalized space-time datasets
 │   └── metadata/
-│       ├── case_manifest.csv # Master registry of audited patient geometries
-│       └── boundary_conditions.csv # Documented inlet/outlet parameters
+│       ├── case_manifest.csv         # Master registry of audited patient geometries & units
+│       └── boundary_conditions.csv   # Documented inlet/outlet boundary parameters
 ├── notebooks/
-│   ├── 01_dataset_audit.ipynb      # Phase 1 mesh and CFD verification
-│   ├── 02_mesh_visualization.ipynb # 3D mesh rendering & boundary inspection
-│   └── 03_morphology_analysis.ipynb # Curvature & tortuosity extraction
+│   ├── 01_geometry_and_physics_walkthrough.ipynb    # Initial geometry & Navier-Stokes walkthrough
+│   └── 02_morphology_and_centerline_walkthrough.ipynb # Cell-by-cell geometry, morphology & Phase 2 intake
 ├── src/
-│   ├── geometry/             # Mesh inspection, boundaries & morphology extraction
-│   ├── physics/              # Unsteady Navier-Stokes, non-dimensionalization, Carreau-Yasuda
-│   ├── pinn/                 # PyTorch architectures (MLP, Fourier-PINN, ResNet, Transolver)
-│   ├── selection/            # Morphology-conditioned architecture selector
-│   ├── agents/               # LangGraph orchestrator, RAG agent & MCP tools
-│   └── evaluation/           # Independent physics verifier & 15-biomarker extractor
-├── experiments/              # Controlled benchmark runs & ablation tests
+│   ├── geometry/             # Boundary extraction, normalization, centerlines & morphology metrics
+│   ├── physics/              # 4D Navier-Stokes residuals, non-dimensionalization, Carreau-Yasuda rheology
+│   ├── pinn/                 # Baseline 4D PINN & architecture variants (upcoming Phase 4-5)
+│   ├── evaluation/           # Independent physics verifier & error metrics (upcoming Phase 6)
+│   ├── selection/            # Morphology-aware architecture selector (upcoming Phase 7)
+│   └── agents/               # LangGraph orchestrator, deterministic tools & RAG (upcoming Phase 8)
+├── tests/                    # Unit & regression test suites (physics + geometry)
+├── experiments/              # Controlled benchmark runs & ablation studies
 ├── results/                  # Checkpoints, validation plots & diagnostic reports
 ├── requirements.txt
 ├── .gitignore
@@ -73,12 +70,14 @@ pip install -r requirements.txt
 
 ## Roadmap & Milestones
 
-- [x] **Phase 0:** Research scoping, physics formulation, and architecture design.
-- [ ] **Phase 1 (Active):** Dataset feasibility audit and case harmonization (1 case per vascular family from VMR).
-- [ ] **Phase 2:** Baseline 4D Coordinate PINN implementation on verified aorta case.
-- [ ] **Phase 3:** Architecture benchmarking (Fourier-Feature PINN, ResNet-PINN, Transolver).
-- [ ] **Phase 4:** Morphology-conditioned architecture selector.
-- [ ] **Phase 5:** Independent physics verifier with negative control failure testing.
-- [ ] **Phase 6:** 15-biomarker feature extractor & multi-class disease classifier.
-- [ ] **Phase 7:** LangGraph agentic workflow integration with closed-loop retries.
-- [ ] **Phase 8:** Cross-anatomy generalization and manuscript release.
+- [x] **Phase 0:** Repository, D-drive storage setup, CUDA environment verification, and fluid physics engine (`src/physics/`).
+- [x] **Phase 1:** 3D vascular mesh representation, boundary tagging, and normalization (`src/geometry/mesh_tools.py`).
+- [ ] **Phase 2 (Active):** CFD reference data audit, velocity/pressure inspection, unit standardization, and splits.
+- [x] **Phase 3:** Branch-aware morphology extraction (centerlines, curvature, tortuosity, bifurcation angles, 8D feature vector).
+- [ ] **Phase 4:** Baseline 4D PINN `(x, y, z, t) -> (u, v, w, p)` on controlled & verified CFD geometries.
+- [ ] **Phase 5:** Controlled architecture benchmarking (MLP-PINN, Fourier-Feature PINN, ResNet-PINN, Physics Transformer).
+- [ ] **Phase 6:** Independent physics verification pipeline & error-injection tests.
+- [ ] **Phase 7:** Morphology-aware architecture/configuration selector vs. fixed baselines.
+- [ ] **Phase 8:** LangGraph agentic orchestration, deterministic scientific tools, RAG & bounded retries.
+- [ ] **Phase 9:** Cross-anatomy evaluation (relative L2, MAE/RMSE, selection regret, memory & runtime).
+- [ ] **Phase 10:** Final integration, systematic literature review, and research manuscript preparation.
