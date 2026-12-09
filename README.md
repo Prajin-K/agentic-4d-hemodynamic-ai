@@ -72,9 +72,9 @@ pip install -r requirements.txt
 
 - [x] **Phase 0:** Repository, D-drive storage setup, CUDA environment verification, and fluid physics engine (`src/physics/`).
 - [x] **Phase 1:** 3D vascular mesh representation, boundary tagging, and normalization (`src/geometry/mesh_tools.py`).
-- [ ] **Phase 2 (Active):** CFD reference data audit, velocity/pressure inspection, unit standardization, and splits.
+- [x] **Phase 2:** CFD reference data audit, velocity/pressure inspection, unit standardization, and leakage-free splits (`0140_H_CORO_KD`).
 - [x] **Phase 3:** Branch-aware morphology extraction (centerlines, curvature, tortuosity, bifurcation angles, 8D feature vector).
-- [ ] **Phase 4:** Baseline 4D PINN `(x, y, z, t) -> (u, v, w, p)` on controlled & verified CFD geometries.
+- [ ] **Phase 4 (Active):** Baseline 4D PINN `(x, y, z, t) -> (u, v, w, p)` on controlled & verified CFD geometries.
 - [ ] **Phase 5:** Controlled architecture benchmarking (MLP-PINN, Fourier-Feature PINN, ResNet-PINN, Physics Transformer).
 - [ ] **Phase 6:** Independent physics verification pipeline & error-injection tests.
 - [ ] **Phase 7:** Morphology-aware architecture/configuration selector vs. fixed baselines.
