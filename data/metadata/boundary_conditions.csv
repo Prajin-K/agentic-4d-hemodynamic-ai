@@ -1,1 +1,10 @@
 case_id,boundary_name,boundary_type,flow_profile,flow_rate_or_velocity,waveform_path,pressure_model,resistance_rp,compliance_c,resistance_rd,provenance_source,notes
+0140_H_CORO_KD,walls_combined,wall,no_slip,peak_speed_0.000_m_s,,no_slip_rigid,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=19876; max_coord_err_mm=0.000000
+0140_H_CORO_KD,inflow,inlet,closed_loop_genbc,peak_speed_1.195_m_s,Simulations/Rigid/coronaryParams.txt,aortic_root_inflow,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=537; max_coord_err_mm=0.000000
+0140_H_CORO_KD,cap_aorta,outlet,closed_loop_genbc,peak_speed_1.584_m_s,Simulations/Rigid/coronaryParams.txt,GenBC_CoronaryLPN,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=181; max_coord_err_mm=0.000000
+0140_H_CORO_KD,cap_aorta_br1,outlet,closed_loop_genbc,peak_speed_1.436_m_s,Simulations/Rigid/coronaryParams.txt,GenBC_CoronaryLPN,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=153; max_coord_err_mm=0.000000
+0140_H_CORO_KD,cap_aorta_br2,outlet,closed_loop_genbc,peak_speed_1.839_m_s,Simulations/Rigid/coronaryParams.txt,GenBC_CoronaryLPN,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=74; max_coord_err_mm=0.000000
+0140_H_CORO_KD,cap_aorta_br3,outlet,closed_loop_genbc,peak_speed_1.236_m_s,Simulations/Rigid/coronaryParams.txt,GenBC_CoronaryLPN,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=75; max_coord_err_mm=0.000000
+0140_H_CORO_KD,cap_lca1,outlet,closed_loop_genbc,peak_speed_0.190_m_s,Simulations/Rigid/coronaryParams.txt,GenBC_CoronaryLPN,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=92; max_coord_err_mm=0.000000
+0140_H_CORO_KD,cap_lca2,outlet,closed_loop_genbc,peak_speed_0.220_m_s,Simulations/Rigid/coronaryParams.txt,GenBC_CoronaryLPN,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=113; max_coord_err_mm=0.000000
+0140_H_CORO_KD,cap_rca1,outlet,closed_loop_genbc,peak_speed_0.433_m_s,Simulations/Rigid/coronaryParams.txt,GenBC_CoronaryLPN,,,,VMR_10.1016/j.ijcard.2019.01.092,nodes=109; max_coord_err_mm=0.000000
