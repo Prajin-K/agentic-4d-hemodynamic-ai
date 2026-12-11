@@ -25,7 +25,8 @@ agentic-4d-hemodynamic-ai/
 │       └── boundary_conditions.csv   # Documented inlet/outlet boundary parameters
 ├── notebooks/
 │   ├── 01_geometry_and_physics_walkthrough.ipynb    # Initial geometry & Navier-Stokes walkthrough
-│   └── 02_morphology_and_centerline_walkthrough.ipynb # Cell-by-cell geometry, morphology & Phase 2 intake
+│   ├── EDA.ipynb                                    # Geometry, morphology & Phase 2 CFD intake (0140_H_CORO_KD)
+│   └── 03_baseline_4d_pinn.ipynb                    # Phase 4 Baseline 4D PINN development
 ├── src/
 │   ├── geometry/             # Boundary extraction, normalization, centerlines & morphology metrics
 │   ├── physics/              # 4D Navier-Stokes residuals, non-dimensionalization, Carreau-Yasuda rheology
