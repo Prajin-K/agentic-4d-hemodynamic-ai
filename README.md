@@ -26,7 +26,8 @@ agentic-4d-hemodynamic-ai/
 ├── notebooks/
 │   ├── 01_geometry_and_physics_walkthrough.ipynb    # Initial geometry & Navier-Stokes walkthrough
 │   ├── EDA.ipynb                                    # Geometry, morphology & Phase 2 CFD intake (0140_H_CORO_KD)
-│   └── 03_baseline_4d_pinn.ipynb                    # Phase 4 Baseline 4D PINN development
+│   ├── 03_baseline_4d_pinn.ipynb                    # Phase 4 Baseline 4D PINN development
+│   └── 04_architecture_benchmarking.ipynb           # Phase 5 Controlled 3-architecture PINN benchmark
 ├── src/
 │   ├── geometry/             # Boundary extraction, normalization, centerlines & morphology metrics
 │   ├── physics/              # 4D Navier-Stokes residuals, non-dimensionalization, Carreau-Yasuda rheology
@@ -76,7 +77,8 @@ pip install -r requirements.txt
 - [x] **Phase 2:** CFD reference data audit, velocity/pressure inspection, unit standardization, and leakage-free splits (`0140_H_CORO_KD`).
 - [x] **Phase 3:** Branch-aware morphology extraction (centerlines, curvature, tortuosity, bifurcation angles, 8D feature vector).
 - [x] **Phase 4:** Baseline 4D PINN `(x, y, z, t) -> (u, v, w, p)` on controlled Poiseuille (`0.86%` vel / `4.60%` press) & real coronary `0140_H_CORO_KD`.
-- [ ] **Phase 5 (Active):** Controlled architecture benchmarking (MLP-PINN, Fourier-Feature PINN, ResNet-PINN, Physics Transformer).
+- [x] **Phase 5:** Controlled architecture benchmarking on `0140_H_CORO_KD` (`Periodic_Fourier` best velocity `66.54%` Rel $L_2$; `Residual_Gated` best pressure `4.00%` Rel $L_2$ & momentum residual `0.0498`; `Standard_MLP` best continuity `0.0411`), empirically establishing the accuracy–physics trade-off.
+- [ ] **Phase 5B (Next — Clinical Modality Bridge):** Direct **4D Flow MRI** intake front-end (replacing manual 3D FEM coordinate pre-extraction with voxel-space clinical MRI coordinates while preserving the entire PINN + morphology + physics-verification + LangGraph pipeline).
 - [ ] **Phase 6:** Independent physics verification pipeline & error-injection tests.
 - [ ] **Phase 7:** Morphology-aware architecture/configuration selector vs. fixed baselines.
 - [ ] **Phase 8:** LangGraph agentic orchestration, deterministic scientific tools, RAG & bounded retries.
