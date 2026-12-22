@@ -6,10 +6,15 @@
 [![CUDA Enabled](https://img.shields.io/badge/CUDA-12.4%20(RTX%204050)-green.svg)](https://developer.nvidia.com/cuda-toolkit)
 
 > [!IMPORTANT]
-> **Project Status: Active Research & Ongoing Development**  
-> This repository is an active, ongoing research implementation of a morphology-aware, physics-verified 4D hemodynamic modeling framework across **Aortic**, **Coronary**, and **Pulmonary** vascular geometries. Core modules are developed and validated incrementally through interactive Jupyter notebooks and `pytest` regression suites.
+> **Project Status: Active Research & Ongoing Development (Restructured Path 1 Scope)**  
+> This repository implements a **Geometry-Adaptive, Physics-Verified 4D Hemodynamic Framework** focused on **stenotic arteries**, **three matched-budget PINN architectures** (`Standard_MLP`, `Periodic_Fourier`, `Residual_Gated`), **independent integral & energy conservation verification (RQ3)**, and **fixed-budget automated self-correction (RQ4)**.  
+> **Modality Bridge (Path 1):** Validated quantitatively against high-resolution CFD ground truth (including MRI-resolution noisy voxel intake without manual FEM coordinate pre-extraction), plus an out-of-distribution clinical 4D Flow MRI demonstration. Unrelated disease-classification and compliant-wall PWV claims are explicitly deferred.
 
-A modular scientific computing and AI research framework investigating whether **morphology-aware architecture/configuration selection**, combined with **independent physics-based verification** and **agentic orchestration**, improves the accuracy, reliability, computational efficiency, and cross-anatomy generalization of Physics-Informed Neural Networks (PINNs) for unsteady 4D blood flow modeling: `(x, y, z, t) -> (u, v, w, p)`.
+A modular scientific computing and AI research framework investigating four core research questions:
+1. **RQ1:** How do stenosis severity, vessel curvature, and pulsatile dimensionless parameters (`Re`, `Wo`, `St`) affect PINN accuracy and compute cost?
+2. **RQ2:** Can geometric and dimensionless physical descriptors predict the best neural architecture among the three candidate PINNs?
+3. **RQ3:** Can independent **integral mass, momentum, and energy conservation checks** reliably detect erroneous hemodynamic predictions (where pointwise PDE residuals fail)?
+4. **RQ4:** Can an automated **closed-loop self-correction mechanism** improve accuracy on unseen vascular geometries under a **fixed compute budget**?
 
 ---
 
@@ -77,10 +82,9 @@ pip install -r requirements.txt
 - [x] **Phase 2:** CFD reference data audit, velocity/pressure inspection, unit standardization, and leakage-free splits (`0140_H_CORO_KD`).
 - [x] **Phase 3:** Branch-aware morphology extraction (centerlines, curvature, tortuosity, bifurcation angles, 8D feature vector).
 - [x] **Phase 4:** Baseline 4D PINN `(x, y, z, t) -> (u, v, w, p)` on controlled Poiseuille (`0.86%` vel / `4.60%` press) & real coronary `0140_H_CORO_KD`.
-- [x] **Phase 5:** Controlled architecture benchmarking on `0140_H_CORO_KD` (`Periodic_Fourier` best velocity `66.54%` Rel $L_2$; `Residual_Gated` best pressure `4.00%` Rel $L_2$ & momentum residual `0.0498`; `Standard_MLP` best continuity `0.0411`), empirically establishing the accuracy–physics trade-off.
-- [ ] **Phase 5B (Next — Clinical Modality Bridge):** Direct **4D Flow MRI** intake front-end (replacing manual 3D FEM coordinate pre-extraction with voxel-space clinical MRI coordinates while preserving the entire PINN + morphology + physics-verification + LangGraph pipeline).
-- [ ] **Phase 6:** Independent physics verification pipeline & error-injection tests.
-- [ ] **Phase 7:** Morphology-aware architecture/configuration selector vs. fixed baselines.
-- [ ] **Phase 8:** LangGraph agentic orchestration, deterministic scientific tools, RAG & bounded retries.
-- [ ] **Phase 9:** Cross-anatomy evaluation (relative L2, MAE/RMSE, selection regret, memory & runtime).
-- [ ] **Phase 10:** Final integration, systematic literature review, and research manuscript preparation.
+- [x] **Phase 5:** Controlled architecture benchmarking on `0140_H_CORO_KD` (`Periodic_Fourier` best velocity `66.54%` Rel $L_2$; `Residual_Gated` best pressure `4.00%` Rel $L_2$ & momentum residual `0.0498`; `Standard_MLP` best continuity `0.0411`), empirically proving that low pointwise PDE residuals do not guarantee flow accuracy.
+- [ ] **Phase 6 (Active — RQ3):** Independent integral mass, boundary energy-flux (`energy_flux.py`), and deliberate error-injection verification pipeline (`notebooks/05_physics_verification.ipynb` -> `src/evaluation/`).
+- [ ] **Phase 7 (RQ1 & RQ2 + Path 1 MRI Intake):** MRI-voxel intake adapter (coarse noisy velocity voxels + lumen mask, zero pressure labels) paired with controlled stenotic-artery CFD ground-truth sweeps (stenosis severity, curvature, `Re`/`Wo`) and morphology-aware architecture selection (`src/selection/`).
+- [ ] **Phase 8 (RQ4):** Closed-loop fixed-budget self-correcting solver (`src/agents/` deterministic LangGraph orchestration triggered by Phase 6 conservation diagnostics).
+- [ ] **Phase 9 (Validation & Real MRI Demo):** Multi-seed cross-geometry error, compute-budget regret, verification ROC/FPR, and out-of-distribution public 4D Flow MRI demonstration.
+- [ ] **Phase 10:** Final integration, systematic literature review, and manuscript preparation.
