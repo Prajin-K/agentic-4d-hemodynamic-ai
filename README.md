@@ -6,15 +6,16 @@
 [![CUDA Enabled](https://img.shields.io/badge/CUDA-12.4%20(RTX%204050)-green.svg)](https://developer.nvidia.com/cuda-toolkit)
 
 > [!IMPORTANT]
-> **Project Status: Active Research & Ongoing Development (Restructured Path 1 Scope)**  
-> This repository implements a **Geometry-Adaptive, Physics-Verified 4D Hemodynamic Framework** focused on **stenotic arteries**, **three matched-budget PINN architectures** (`Standard_MLP`, `Periodic_Fourier`, `Residual_Gated`), **independent integral & energy conservation verification (RQ3)**, and **fixed-budget automated self-correction (RQ4)**.  
-> **Modality Bridge (Path 1):** Validated quantitatively against high-resolution CFD ground truth (including MRI-resolution noisy voxel intake without manual FEM coordinate pre-extraction), plus an out-of-distribution clinical 4D Flow MRI demonstration. Unrelated disease-classification and compliant-wall PWV claims are explicitly deferred.
+> **Project Status: Active Research & Ongoing Development (16-Week Identifiability & Reliability Plan)**  
+> **Central Study:** *Can We Trust Reconstructed Arterial Pressure and Shear? Reliability and Identifiability of Physics-Informed Reconstruction in Pulsatile Stenotic Flow*  
+> This engineering study uses idealized 2D axisymmetric stenotic arteries (`D = 6 mm`, diameter reductions `20% / 30% / 40%`, `Re = 100 / 300`, Womersley `alpha = 5`) to quantify when sparse velocity observations uniquely identify trans-stenotic pressure drop $\Delta p(t)$ and wall shear stress $\tau_w(t)$, compare a cylindrical PINN fairly against a physics-based conventional inverse solver, and test frozen failure-warning rules across unseen stenosis severity. *(Previously completed 3D coronary CFD & architecture benchmarking notebooks 01–04 remain archived as exploratory groundwork.)*
 
-A modular scientific computing and AI research framework investigating four core research questions:
-1. **RQ1:** How do stenosis severity, vessel curvature, and pulsatile dimensionless parameters (`Re`, `Wo`, `St`) affect PINN accuracy and compute cost?
-2. **RQ2:** Can geometric and dimensionless physical descriptors predict the best neural architecture among the three candidate PINNs?
-3. **RQ3:** Can independent **integral mass, momentum, and energy conservation checks** reliably detect erroneous hemodynamic predictions (where pointwise PDE residuals fail)?
-4. **RQ4:** Can an automated **closed-loop self-correction mechanism** improve accuracy on unseen vascular geometries under a **fixed compute budget**?
+A scientific machine learning research framework investigating five core research questions:
+1. **RQ1 — Identifiability:** What can sparse velocity measurements uniquely identify when viscosity $\mu$ and inlet waveform harmonics are partly unknown?
+2. **RQ2 — Output Sensitivity:** Do pressure drop $\Delta p(t)$ and throat wall shear $\tau_w(t)$ fail together when sensor radial placement (`Layout A` vs. `Layout B`) or `3%` Gaussian noise changes?
+3. **RQ3 — Failure Modes:** Which failures (incomplete optimization vs. sparse/noisy data vs. `1.2x` viscosity mismatch) escape local PDE and integral mass/momentum conservation checks?
+4. **RQ4 — Blind Failure Flagging:** Can separate calibrated warning rules (`C1/C2` cut-offs frozen before seeing test labels) reliably withhold bad $\Delta p$ or $\tau_w$ estimates on unseen stenosis severity (`T1/T2`)?
+5. **RQ5 — Targeted Measurement:** Which single extra trace (`r/R = 0.40`, `r/R = 0.90`, or max-separation sensor) or independent viscosity constraint best resolves ambiguity?
 
 ---
 
@@ -34,12 +35,12 @@ agentic-4d-hemodynamic-ai/
 │   ├── 03_baseline_4d_pinn.ipynb                    # Phase 4 Baseline 4D PINN development
 │   └── 04_architecture_benchmarking.ipynb           # Phase 5 Controlled 3-architecture PINN benchmark
 ├── src/
-│   ├── geometry/             # Boundary extraction, normalization, centerlines & morphology metrics
-│   ├── physics/              # 4D Navier-Stokes residuals, non-dimensionalization, Carreau-Yasuda rheology
-│   ├── pinn/                 # Baseline 4D PINN & architecture variants (upcoming Phase 4-5)
-│   ├── evaluation/           # Independent physics verifier & error metrics (upcoming Phase 6)
-│   ├── selection/            # Morphology-aware architecture selector (upcoming Phase 7)
-│   └── agents/               # LangGraph orchestrator, deterministic tools & RAG (upcoming Phase 8)
+│   ├── geometry/             # Mesh processing & vascular morphology utilities (archived groundwork)
+│   ├── physics/              # Navier-Stokes residuals, non-dimensional scales, Womersley/time helpers
+│   ├── pinn/                 # Axisymmetric cylindrical PINN & inverse reconstruction solvers
+│   ├── evaluation/           # Integral mass/momentum checks, failure flags & risk-coverage audit
+│   ├── selection/            # Active extra sensor / discriminating observation selector (RQ5)
+│   └── agents/               # Reserved (deferred from core 16-week reliability study)
 ├── tests/                    # Unit & regression test suites (physics + geometry)
 ├── experiments/              # Controlled benchmark runs & ablation studies
 ├── results/                  # Checkpoints, validation plots & diagnostic reports
@@ -77,14 +78,10 @@ pip install -r requirements.txt
 
 ## Roadmap & Milestones
 
-- [x] **Phase 0:** Repository, D-drive storage setup, CUDA environment verification, and fluid physics engine (`src/physics/`).
-- [x] **Phase 1:** 3D vascular mesh representation, boundary tagging, and normalization (`src/geometry/mesh_tools.py`).
-- [x] **Phase 2:** CFD reference data audit, velocity/pressure inspection, unit standardization, and leakage-free splits (`0140_H_CORO_KD`).
-- [x] **Phase 3:** Branch-aware morphology extraction (centerlines, curvature, tortuosity, bifurcation angles, 8D feature vector).
-- [x] **Phase 4:** Baseline 4D PINN `(x, y, z, t) -> (u, v, w, p)` on controlled Poiseuille (`0.86%` vel / `4.60%` press) & real coronary `0140_H_CORO_KD`.
-- [x] **Phase 5:** Controlled architecture benchmarking on `0140_H_CORO_KD` (`Periodic_Fourier` best velocity `66.54%` Rel $L_2$; `Residual_Gated` best pressure `4.00%` Rel $L_2$ & momentum residual `0.0498`; `Standard_MLP` best continuity `0.0411`), empirically proving that low pointwise PDE residuals do not guarantee flow accuracy.
-- [ ] **Phase 6 (Active — RQ3):** Independent integral mass, boundary energy-flux (`energy_flux.py`), and deliberate error-injection verification pipeline (`notebooks/05_physics_verification.ipynb` -> `src/evaluation/`).
-- [ ] **Phase 7 (RQ1 & RQ2 + Path 1 MRI Intake):** MRI-voxel intake adapter (coarse noisy velocity voxels + lumen mask, zero pressure labels) paired with controlled stenotic-artery CFD ground-truth sweeps (stenosis severity, curvature, `Re`/`Wo`) and morphology-aware architecture selection (`src/selection/`).
-- [ ] **Phase 8 (RQ4):** Closed-loop fixed-budget self-correcting solver (`src/agents/` deterministic LangGraph orchestration triggered by Phase 6 conservation diagnostics).
-- [ ] **Phase 9 (Validation & Real MRI Demo):** Multi-seed cross-geometry error, compute-budget regret, verification ROC/FPR, and out-of-distribution public 4D Flow MRI demonstration.
-- [ ] **Phase 10:** Final integration, systematic literature review, and manuscript preparation.
+- [x] **Exploratory Groundwork (Phases 0–5 Archived):** CUDA physics engine (`src/physics/`), branch-aware morphology (`src/geometry/`), `19/19` unit tests, and 3D `0140_H_CORO_KD` PINN benchmarking (`notebooks/01–04`).
+- [ ] **Weeks 1–2 (Active — RQ1):** Analytical Womersley straight-tube identifiability control (`Womersley_Identifiability.py`, `alpha in {2, 5, 10}`, viscosity ratios `{0.8, 1.0, 1.2}`).
+- [ ] **Weeks 3–5 (CFD Reference Suite):** Verify 6 transient axisymmetric laminar stenotic cases (`D1/D2: 20%`, `C1/C2: 30%`, `T1/T2: 40%` at `Re = 100, 300`, `<1%` cycle change, `<2%` mesh/step refinement).
+- [ ] **Weeks 6–7 (Inverse Baselines):** Split scoring vs. fitting sensor files; implement conventional `(a, b)` inverse optimizer and cylindrical PINN `(r, z, sin(wt), cos(wt)) -> (u_r, u_z, p)` (`4 x 64 tanh`).
+- [ ] **Weeks 8–12 (RQ2 & RQ3):** Evaluate `Layout A (0.65)` vs. `Layout B (0.90)` at clean & `3%` noise; audit 4 failure modes (`Control`, `10% budget`, `Observation`, `1.2x mu`) with withheld mass & axial momentum balances.
+- [ ] **Weeks 13–14 (RQ4):** Calibrate 5 warning rules on `C1/C2` (`~75%` target coverage), freeze thresholds, and blind-test `risk`, `coverage`, and `missed-failure rate` on unseen `T1/T2`.
+- [ ] **Weeks 15–16 (RQ5 & Report):** Evaluate single extra velocity trace / independent viscosity resolution, compile risk–coverage curves, paired error tables, and final report.
