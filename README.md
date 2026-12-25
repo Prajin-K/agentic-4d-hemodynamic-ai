@@ -1,4 +1,4 @@
-# Agentic 4D Hemodynamic AI: Morphology-Aware, Physics-Verified Cardiovascular Flow Modeling
+# Reliability and Identifiability of Physics-Informed Reconstruction in Pulsatile Stenotic Flow
 
 [![Project Status: Active Development](https://img.shields.io/badge/Project%20Status-Active%20Development-blue.svg)](https://github.com)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-brightgreen.svg)](https://www.python.org/downloads/)
@@ -7,7 +7,7 @@
 
 > [!IMPORTANT]
 > **Project Status: Active Research & Ongoing Development (16-Week Identifiability & Reliability Plan)**  
-> **Central Study:** *Can We Trust Reconstructed Arterial Pressure and Shear? Reliability and Identifiability of Physics-Informed Reconstruction in Pulsatile Stenotic Flow*  
+> **Central Question:** *Can we trust reconstructed arterial pressure and shear from sparse velocity measurements?*  
 > This engineering study uses idealized 2D axisymmetric stenotic arteries (`D = 6 mm`, diameter reductions `20% / 30% / 40%`, `Re = 100 / 300`, Womersley `alpha = 5`) to quantify when sparse velocity observations uniquely identify trans-stenotic pressure drop $\Delta p(t)$ and wall shear stress $\tau_w(t)$, compare a cylindrical PINN fairly against a physics-based conventional inverse solver, and test frozen failure-warning rules across unseen stenosis severity. *(Previously completed 3D coronary CFD & architecture benchmarking notebooks 01–04 remain archived as exploratory groundwork.)*
 
 A scientific machine learning research framework investigating five core research questions:
